@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react'
+import { InstancedMesh, Object3D } from 'three'
 import type { ReactNode } from 'react'
 import { AdditiveBlending } from 'three'
 import { usePlaygroundTheme } from '../theme/PlaygroundThemeContext'
@@ -25,6 +27,7 @@ export function SharedArch({
   return (
     <group position={position} scale={GATEWAY_SCALE}>
       <PlinthLegs />
+      <Inlay />
       <DoubleRimCrown />
       <WrapHalo />
       {holo && <group position={[0, HOLO_CENTER_Y, 0]}>{holo}</group>}
@@ -185,5 +188,43 @@ export function StagePlatform({ position = [0, 0, 0] as Vec3 }: { position?: Vec
         </mesh>
       ))}
     </group>
+  )
+}
+
+// One batch of brass graduations, collars and recessed-looking flutes.
+function Inlay() {
+  const ref = useRef<InstancedMesh>(null)
+  const day = usePlaygroundTheme().id === 'cloud-park'
+  useLayoutEffect(() => {
+    const mesh = ref.current!
+    const part = new Object3D()
+    let index = 0
+    function place(x: number, y: number, z: number, w: number, h: number, d: number, angle = 0) {
+      part.position.set(x, y, z)
+      part.rotation.z = angle
+      part.scale.set(w, h, d)
+      part.updateMatrix()
+      mesh.setMatrixAt(index++, part.matrix)
+    }
+    for (let i = -35; i <= 35; i++) {
+      const angle = i * Math.PI / 72
+      const major = i % 6 === 0
+      place(-ARCH_R * Math.sin(angle), LEG_H + ARCH_R * Math.cos(angle),
+        .076, major ? .018 : .006, major ? .112 : .041, .008, angle)
+    }
+    for (const x of [-ARCH_R, ARCH_R]) {
+      for (const y of [.054, .091, .63, .668]) place(x, y, 0, .244, .014, .204)
+      for (let i = -2; i <= 2; i++) place(x + i*.038, .36, .091, .006, .47, .006)
+    }
+    mesh.count = index
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [])
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, 89]} raycast={() => null}>
+      <boxGeometry />
+      <meshStandardMaterial color={day ? '#ce9842' : '#ffcc90'} roughness={.38}
+        emissive={day ? '#96612a' : '#ffaf62'} emissiveIntensity={.28} />
+    </instancedMesh>
   )
 }

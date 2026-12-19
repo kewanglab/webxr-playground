@@ -1,3 +1,4 @@
+import { Parapet } from '../../xr/visual/Parapet'
 import { Line } from '@react-three/drei'
 import { Text } from '../../xr/visual/XRText'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -535,15 +536,9 @@ export function LocomotionLab() {
         [-2.75, 0.62, -8.05, 3.6],
         [2.75, 0.62, -8.05, 3.6],
       ].map(([x, y, z, depth], i) => (
-        <mesh key={`wall-${i}`} position={[x, y, z]}>
-          <boxGeometry args={[0.24, 1.04, depth]} />
-          <meshStandardMaterial
-            color={xr.accent.stone}
-            roughness={0.93}
-            emissive={xr.accent.seal}
-            emissiveIntensity={0.04}
-          />
-        </mesh>
+        <group key={`wall-${i}`} position={[x, y, z]}>
+          <Parapet depth={depth} />
+        </group>
       ))}
 
       <DestinationPortal

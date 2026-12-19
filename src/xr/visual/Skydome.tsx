@@ -1,79 +1,73 @@
 import { useEffect, useMemo } from 'react'
-import {
-  BackSide,
-  Color,
-  ShaderMaterial,
-  SphereGeometry,
-} from 'three'
+import { BackSide, CanvasTexture, SRGBColorSpace } from 'three'
 import { usePlaygroundTheme } from '../theme/PlaygroundThemeContext'
 
-const SKYDOME_RADIUS = 130
-
-const VERTEX_SHADER = /* glsl */ `
-  varying float vWorldY;
-
-  void main() {
-    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-    vWorldY = worldPosition.y;
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+export function randomSequence(seed: number) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+    return seed / 4294967296
   }
-`
+}
 
-const FRAGMENT_SHADER = /* glsl */ `
-  precision mediump float;
+export function useSky() {
+  const preset = usePlaygroundTheme()
+  if (preset.id === 'cloud-park') return 'day'
+  return new URLSearchParams(location.search).get('sky') === 'sunset' ? 'sunset' : 'night'
+}
 
-  uniform vec3 topColor;
-  uniform vec3 horizonColor;
-  uniform vec3 bottomColor;
-  uniform float radius;
+export type Sky = ReturnType<typeof useSky>
 
-  varying float vWorldY;
-
-  void main() {
-    float ny = clamp(vWorldY / radius, -1.0, 1.0);
-    float t = (ny + 1.0) * 0.5;
-    vec3 col;
-    if (t > 0.5) {
-      col = mix(horizonColor, topColor, (t - 0.5) * 2.0);
-    } else {
-      col = mix(bottomColor, horizonColor, t * 2.0);
+// Bake the atmospheric scattering, stars and lunar halo once per palette.
+// Three's sphere UV puts the forward (-Z) meridian at 0.75.
+function paintSky(sky: Sky) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 2048
+  canvas.height = 1024
+  const c = canvas.getContext('2d')!
+  const ramp = c.createLinearGradient(0, 0, 0, 530)
+  const stops = {
+    night: ['#060e22', '#122344', '#384369', '#996079', '#ffc595'],
+    sunset: ['#1c254b', '#555481', '#ce7080', '#ffad76', '#ffe6aa'],
+    day: ['#277bba', '#53bce0', '#93deeb', '#ffeac5', '#fff6da'],
+  }[sky]
+  stops.forEach((color, i) => ramp.addColorStop([0, .52, .78, .93, 1][i], color))
+  c.fillStyle = ramp
+  c.fillRect(0, 0, 2048, 1024)
+  const random = randomSequence(41)
+  if (sky !== 'day') {
+    for (let i = 0; i < 2300; i++) {
+      const x = random() * 2048
+      const y = 100 + random() * 340
+      const size = .5 + random() ** 6 * 1.8
+      c.fillStyle = 'rgba(255,243,211,' + (.15 + random() * .8) + ')'
+      c.fillRect(x, y, size, size)
     }
-    gl_FragColor = vec4(col, 1.0);
   }
-`
+  const x = 1536 + 273
+  const y = sky === 'sunset' ? 404 : 391
+  const glow = c.createRadialGradient(x, y, 18, x, y, 202)
+  glow.addColorStop(0, '#ffdea984')
+  glow.addColorStop(.22, '#ffc98936')
+  glow.addColorStop(1, '#ffb78200')
+  c.fillStyle = glow
+  c.fillRect(x - 204, y - 204, 408, 408)
+  c.fillStyle = '#fff5d5'
+  c.beginPath()
+  c.ellipse(x, y, 17, 16, 0, 0, Math.PI * 2)
+  c.fill()
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  return texture
+}
 
-/**
- * Inverted gradient sphere rendered with a custom ShaderMaterial: the gradient is
- * computed per-pixel from world-space Y rather than interpolated across mesh facets,
- * so the sky reads as a smooth band on any sphere resolution. Sphere segment count
- * just needs to be high enough that the silhouette stays round at radius 130 m.
- */
 export function Skydome() {
-  const { xr } = usePlaygroundTheme()
-
-  const geometry = useMemo(() => new SphereGeometry(SKYDOME_RADIUS, 24, 16), [])
-
-  const material = useMemo(() => {
-    return new ShaderMaterial({
-      uniforms: {
-        topColor: { value: new Color(xr.skydome.top) },
-        horizonColor: { value: new Color(xr.skydome.horizon) },
-        bottomColor: { value: new Color(xr.skydome.bottom) },
-        radius: { value: SKYDOME_RADIUS },
-      },
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      side: BackSide,
-      depthWrite: false,
-    })
-  }, [xr.skydome.top, xr.skydome.horizon, xr.skydome.bottom])
-
-  useEffect(() => {
-    return () => {
-      geometry.dispose()
-      material.dispose()
-    }
-  }, [geometry, material])
-
-  return <mesh geometry={geometry} material={material} renderOrder={-1000} />
+  const sky = useSky()
+  const map = useMemo(() => paintSky(sky), [sky])
+  useEffect(() => () => map.dispose(), [map])
+  return (
+    <mesh raycast={() => null} renderOrder={10}>
+      <sphereGeometry args={[48, 64, 32]} />
+      <meshBasicMaterial map={map} side={BackSide} fog={false} toneMapped={false} depthWrite={false} />
+    </mesh>
+  )
 }

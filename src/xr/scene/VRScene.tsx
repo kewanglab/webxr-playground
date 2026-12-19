@@ -1,3 +1,5 @@
+import { Astrolabe } from '../visual/Astrolabe'
+import { Highlands } from '../visual/Highlands'
 import { Grid } from '@react-three/drei'
 import { useControls } from 'leva'
 import { usePlaygroundTheme } from '../theme/PlaygroundThemeContext'
@@ -17,6 +19,8 @@ export function VRScene() {
       <color attach="background" args={[xr.void.clear]} />
       <fog attach="fog" args={[xr.fog.color, xr.fog.near, xr.fog.far]} />
       <Skydome />
+      <Highlands />
+      <Astrolabe />
       <CloudParkWorld />
       <Grid
         infiniteGrid

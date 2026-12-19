@@ -125,10 +125,6 @@ function DesktopPerspectiveCamera({ view }: { view: CameraView }) {
     perspective.position.set(...view.position)
     perspective.up.set(...(view.up ?? [0, 1, 0]))
     perspective.fov = view.fov
-    // The skydome sits at radius 130 m — well beyond the App's default `far: 80`.
-    // Without bumping far here, the back of the dome falls behind the far clipping
-    // plane and renders incorrectly (or not at all), making the sky gradient look
-    // like a curved silhouette of "what fits inside 80 m" instead of the whole sky.
     perspective.far = 300
     perspective.lookAt(...view.target)
     perspective.updateProjectionMatrix()

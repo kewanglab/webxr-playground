@@ -1,3 +1,4 @@
+import { useXRMode } from '../../xr/core/hooks'
 import { Text } from '../../xr/visual/XRText'
 import { useFrame } from '@react-three/fiber'
 import { IfInSessionMode } from '@react-three/xr'
@@ -164,10 +165,9 @@ function StateOrb({
   const outerRingRadius = radius + 0.045
   const targetedColors = xr.orb.targeted
   const confirmedColors = xr.orb.confirmed
-  // Idle now adopts the targeted (hover) look statically — same base color, same
-  // mid-pulse emissive intensity — but with no animation and no rings. Hover then
-  // layers in the pulse + both rings as the actual hover affordance.
-  const IDLE_EMISSIVE = 1.75
+  // Keep the shaded silhouette visible at rest. Hover adds rings and a stronger pulse.
+  const passthrough = useXRMode() === 'immersive-ar'
+  const idleGlow = passthrough ? 1.75 : .065
 
   // Reset timer whenever state changes.
   useEffect(() => {
@@ -182,11 +182,9 @@ function StateOrb({
     const mat = sphereMatRef.current
     if (mat) {
       if (state === 'idle') {
-        // Static hover-like glow — same intensity as the targeted pulse midpoint.
-        mat.emissiveIntensity = IDLE_EMISSIVE
+        mat.emissiveIntensity = idleGlow
       } else if (state === 'targeted') {
-        // Emissive breathing pulse 1.6 ↔ 1.9.
-        mat.emissiveIntensity = IDLE_EMISSIVE + 0.15 * breathingPhase(now)
+        mat.emissiveIntensity = (passthrough ? 1.75 : .42) + 0.15 * breathingPhase(now)
       } else if (state === 'confirmed') {
         // Decay from 0.8 to 0.3 over the confirmed lifetime.
         const frac = Math.min(elapsed / CONFIRM_TOTAL_S, 1)
@@ -307,7 +305,7 @@ function StateOrb({
           color={sphereBase}
           emissive={sphereBase}
           emissiveIntensity={0.15}
-          roughness={0.55}
+          roughness={passthrough ? .55 : .32}
           metalness={0}
         />
       </mesh>

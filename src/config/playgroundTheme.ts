@@ -251,12 +251,12 @@ const defaultXr: XrTheme = {
     bottom: '#231F1D',
   },
   fog: {
-    color: '#282321',
+    color: '#212A43',
     near: 7,
     far: 32,
   },
   floor: {
-    albedo: '#403A36',
+    albedo: '#484558',
     emissive: '#292522',
   },
   grid: {
@@ -266,13 +266,13 @@ const defaultXr: XrTheme = {
   light: {
     key: {
       color: '#FFE8D6',
-      intensity: 1.08,
+      intensity: 2.1,
       position: [4.5, 7.5, 5.5],
     },
     hemi: {
-      sky: '#8298A0',
+      sky: '#ABC5FF',
       ground: '#4A3A34',
-      intensity: 0.56,
+      intensity: 1.04,
     },
   },
   accent: {
@@ -296,7 +296,7 @@ const defaultXr: XrTheme = {
     opacity: 0.42,
   },
   arch: {
-    stone: '#62504A',
+    stone: '#997767',
     rim: '#C85F58',
     rimSoft: '#DDB2AB',
     haloOuter: '#C85F58',
