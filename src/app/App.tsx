@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Stats } from '@react-three/drei'
 import { Leva } from 'leva'
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { XRRoot } from '../xr/core/XRRoot'
 import { PlaygroundControls } from '../ui/PlaygroundControls'
 import { AppearanceSettingsDock } from '../ui/AppearanceSettingsDock'
@@ -21,12 +21,14 @@ import {
 function ThemedCanvas({
   captureMode,
   directorActive,
+  viewing,
 }: {
   captureMode: CaptureMode | null
   directorActive: boolean
+  viewing: boolean
 }) {
   const themePresetId = usePlaygroundStore((s) => s.themePresetId)
-  const showStats = !captureMode && !directorActive
+  const showStats = !captureMode && !directorActive && !viewing
 
   return (
     <Canvas
@@ -48,6 +50,7 @@ function ThemedCanvas({
 
 export function App() {
   const themePresetId = usePlaygroundStore((s) => s.themePresetId)
+  const [preview, setPreview] = useState(false)
   const captureMode = readCaptureMode()
   const directorActive = readDirectorPresetId() != null
 
@@ -117,19 +120,33 @@ export function App() {
   // overlay so screen recordings have nothing to crop. Capture-scene mode
   // keeps its existing behavior independently of the director.
   const hideShell = captureMode === 'scene' || directorActive
+  const viewing = preview && themePresetId === 'tidal-archive'
+  useLayoutEffect(() => {
+    if (!viewing) return
+    function restore(e: KeyboardEvent) {
+      if (e.key === 'Escape') setPreview(false)
+    }
+    window.addEventListener('keydown', restore)
+    return () => window.removeEventListener('keydown', restore)
+  }, [viewing])
 
   return (
     <>
-      <ThemedCanvas captureMode={captureMode} directorActive={directorActive} />
+      <ThemedCanvas captureMode={captureMode} directorActive={directorActive} viewing={viewing} />
       {hideShell ? null : (
-        <>
-          <PlaygroundControls />
+        <div hidden={viewing}>
+          <PlaygroundControls onPreview={() => setPreview(true)} />
           <AppearanceSettingsDock />
           <ShellRightRail>
             <DebugPanel />
             <TestLoggerPanel />
           </ShellRightRail>
-        </>
+        </div>
+      )}
+      {!hideShell && viewing && (
+        <button type="button" className="tidal-preview tidal-restore" autoFocus onClick={() => setPreview(false)}>
+          Show controls
+        </button>
       )}
       {hideShell ? <Leva hidden /> : null}
       {directorActive ? <DirectorOverlay /> : null}

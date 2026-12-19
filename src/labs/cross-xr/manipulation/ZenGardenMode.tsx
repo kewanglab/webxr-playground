@@ -1,8 +1,12 @@
+import { SandShadows } from '../../../xr/visual/tidal/SandShadows'
+import { anemone, nursery, staghorn } from '../../../xr/visual/tidal/garden'
+import { StaticModel } from '../../../xr/visual/tidal/Station'
 import { Instrument } from '../../../xr/visual/Instrument'
 import { Text } from '../../../xr/visual/XRText'
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
   Color,
+  type Group,
   DoubleSide,
   Euler,
   Quaternion,
@@ -85,6 +89,20 @@ function lerpHex(a: string, b: string, t: number): string {
 function buildZenPalette(p: PlaygroundThemePreset): ZenModePalette {
   const { xr, shell, labAccents } = p
   const m = labAccents.manipulation
+  if (p.id === 'tidal-archive') {
+    return {
+      byId: {
+        'stone-1': '#367C83', 'stone-2': '#87BEB5', 'branch-1': '#D95D50',
+        'pebble-1': '#FFEECA', 'crystal-1': xr.accent.cyan,
+        'moss-1': '#344E66', 'flower-1': '#EF8178',
+      },
+      mossLight: '#6DD3A4', mossDark: '#2B8A88', stem: '#52A297',
+      flowerCenter: xr.accent.amber, woodTray: xr.accent.seal, woodRim: '#286872',
+      sandTint: '#F7DCAA', pointLight: '#F6EBCF', branchDecor: '#D95D50',
+      blossom: '#EF8178', arrangeText: xr.hud.textPrimary,
+      tinyPebbles: [xr.accent.stone, xr.accent.amber, xr.accent.cyan],
+    }
+  }
   if (p.id === 'cloud-park') {
     return {
       byId: {
@@ -174,6 +192,11 @@ const GARDEN_OBJECT_DEFS: GardenObjectDef[] = [
   { id: 'flower-1', label: 'Flower', position: [0.08, 0.80, -0.90], rotation: [0.2, 0, 0], geometry: 'flower' },
 ]
 
+const contactRadii = GARDEN_OBJECT_DEFS.map(({ geometry }) => {
+  const [x, , z] = zenGardenHitHalfExtents(geometry, 1)
+  return 1.45 * Math.max(x, z)
+})
+
 function GardenObjectMesh({
   def,
   size,
@@ -185,6 +208,7 @@ function GardenObjectMesh({
   zen: ZenModePalette
   isCloudPark: boolean
 }) {
+  const tidal = usePlaygroundTheme().id === 'tidal-archive'
   switch (def.geometry) {
     case 'stone-flat':
       if (isCloudPark) {
@@ -219,6 +243,7 @@ function GardenObjectMesh({
     case 'branch':
       return (
         <group>
+          {tidal && <group scale={size}><StaticModel build={staghorn} /></group>}
           <mesh castShadow>
             <cylinderGeometry args={[size * 0.06, size * 0.09, size * 1.8, 6]} />
             <meshStandardMaterial color={def.color} roughness={0.95} />
@@ -272,6 +297,7 @@ function GardenObjectMesh({
     case 'flower':
       return (
         <group>
+          {tidal && <group scale={size}><StaticModel build={anemone} /></group>}
           {/* Stem */}
           <mesh castShadow>
             <cylinderGeometry args={[size * 0.02, size * 0.025, size * 0.8, 5]} />
@@ -398,6 +424,7 @@ export function ZenGardenMode({
   const addLogEntry = usePlaygroundStore((s) => s.addLogEntry)
   const currentLab = usePlaygroundStore((s) => s.currentLab)
   const sandTexture = useSandTexture()
+  const pieces = useRef<Group>(null)
 
   useHudReport(
     {
@@ -508,50 +535,61 @@ export function ZenGardenMode({
         <meshStandardMaterial color={zen.tinyPebbles[2]} roughness={0.9} />
       </mesh>
 
-      {/* Cherry petals falling */}
-      <CherryPetals />
+      {preset.id === 'tidal-archive' ? (
+        <>
+          <StaticModel build={nursery} />
+          <SandShadows pieces={pieces} radii={contactRadii} size={objectSize} />
+        </>
+      ) : (
+        <>
+          {/* Cherry petals falling */}
+          <CherryPetals />
 
-      {/* Cherry branch hint above the scene (decorative) */}
-      <mesh position={[0.25, 1.35, -0.9]} rotation={[0.1, -0.3, 0.4]}>
-        <cylinderGeometry args={[0.006, 0.01, 0.4, 5]} />
-        <meshStandardMaterial color={zen.branchDecor} roughness={0.95} />
-      </mesh>
-      {/* Blossoms on the branch */}
-      {[0, 1, 2].map((i) => (
-        <mesh
-          key={`blossom-${i}`}
-          position={[0.22 + i * 0.04, 1.37 + Math.sin(i) * 0.02, -0.88 - i * 0.015]}
-        >
-          <sphereGeometry args={[0.015 + i * 0.003, 5, 4]} />
-          <meshStandardMaterial color={zen.blossom} roughness={0.6} />
-        </mesh>
-      ))}
+          {/* Cherry branch hint above the scene (decorative) */}
+          <mesh position={[0.25, 1.35, -0.9]} rotation={[0.1, -0.3, 0.4]}>
+            <cylinderGeometry args={[0.006, 0.01, 0.4, 5]} />
+            <meshStandardMaterial color={zen.branchDecor} roughness={0.95} />
+          </mesh>
+          {/* Blossoms on the branch */}
+          {[0, 1, 2].map((i) => (
+            <mesh
+              key={`blossom-${i}`}
+              position={[0.22 + i * 0.04, 1.37 + Math.sin(i) * 0.02, -0.88 - i * 0.015]}
+            >
+              <sphereGeometry args={[0.015 + i * 0.003, 5, 4]} />
+              <meshStandardMaterial color={zen.blossom} roughness={0.6} />
+            </mesh>
+          ))}
+        </>
+      )}
 
       {/* Garden objects */}
-      {GARDEN_OBJECT_DEFS.map((def) => {
-        const color = zen.byId[def.id]
-        if (!color) return null
-        const full: GardenObject = { ...def, color }
-        return (
-          <ManipulableObject
-            key={def.id}
-            id={def.id}
-            initialPosition={def.position}
-            initialQuaternion={
-              def.rotation
-                ? new Quaternion().setFromEuler(new Euler(...def.rotation))
-                : undefined
-            }
-            hitHalfExtents={zenGardenHitHalfExtents(def.geometry, objectSize)}
-            register={register}
-            isActive={state.targetId === def.id}
-            onPointerDown={acquisition === 'ray' ? () => acquireById(def.id) : undefined}
-            onPointerUp={acquisition === 'ray' ? () => releaseActive() : undefined}
-          >
-            <GardenObjectMesh def={full} size={objectSize} zen={zen} isCloudPark={isCloudPark} />
-          </ManipulableObject>
-        )
-      })}
+      <group ref={pieces}>
+        {GARDEN_OBJECT_DEFS.map((def) => {
+          const color = zen.byId[def.id]
+          if (!color) return null
+          const full: GardenObject = { ...def, color }
+          return (
+            <ManipulableObject
+              key={def.id}
+              id={def.id}
+              initialPosition={def.position}
+              initialQuaternion={
+                def.rotation
+                  ? new Quaternion().setFromEuler(new Euler(...def.rotation))
+                  : undefined
+              }
+              hitHalfExtents={zenGardenHitHalfExtents(def.geometry, objectSize)}
+              register={register}
+              isActive={state.targetId === def.id}
+              onPointerDown={acquisition === 'ray' ? () => acquireById(def.id) : undefined}
+              onPointerUp={acquisition === 'ray' ? () => releaseActive() : undefined}
+            >
+              <GardenObjectMesh def={full} size={objectSize} zen={zen} isCloudPark={isCloudPark} />
+            </ManipulableObject>
+          )
+        })}
+      </group>
 
       {/* Active object indicator */}
       {state.isManipulating && (

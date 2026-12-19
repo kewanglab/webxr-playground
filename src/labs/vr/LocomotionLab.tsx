@@ -1,3 +1,4 @@
+import { pennant, StaticModel } from '../../xr/visual/tidal/Station'
 import { Instrument } from '../../xr/visual/Instrument'
 import { Parapet } from '../../xr/visual/Parapet'
 import { Line } from '@react-three/drei'
@@ -157,6 +158,7 @@ function DestinationFlag({
   poleColor: string
   pennantColor: string
 }) {
+  const tidal = usePlaygroundTheme().id === 'tidal-archive'
   const pennantShape = useMemo(() => {
     const s = new Shape()
     s.moveTo(0, 0.09)
@@ -165,6 +167,8 @@ function DestinationFlag({
     s.closePath()
     return s
   }, [])
+
+  if (tidal) return <StaticModel build={pennant} />
 
   return (
     <group>

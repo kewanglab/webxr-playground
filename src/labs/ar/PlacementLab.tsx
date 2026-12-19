@@ -456,6 +456,7 @@ function PlacementShowcase({
   ghostTint: Tinted
   textColor: string
 }) {
+  const tidal = usePlaygroundTheme().id === 'tidal-archive'
   const displaySize = Math.max(0.16, objectSize * 1.5)
 
   // Lift crystals to eye/arm height so they match the Selection lab's
@@ -499,7 +500,9 @@ function PlacementShowcase({
         </Text>
       </group>
       <Text
-        position={[0, displaySize * 1.6, 0]}
+        position={[0, tidal ? -.21 : displaySize * 1.6, 0]}
+        outlineWidth={tidal ? .006 : 0}
+        outlineColor="#071D31"
         fontSize={0.055}
         color={textColor}
         anchorX="center"

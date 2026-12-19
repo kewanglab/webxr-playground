@@ -30,6 +30,8 @@ const popover: CSSProperties = {
   bottom: 'calc(var(--pg-shell-space-lg) + 48px + var(--pg-shell-space-sm))',
   right: v('--pg-shell-space-lg'),
   zIndex: 1001,
+  maxHeight: 'calc(100dvh - 92px)',
+  overflowY: 'auto',
   width: 'min(calc(100vw - 2 * var(--pg-shell-space-lg)), 340px)',
   boxSizing: 'border-box',
   padding: `calc(${v('--pg-shell-space-lg')} + ${v('--pg-shell-space-xs')})`,
@@ -154,6 +156,8 @@ export function AppearanceSettingsDock() {
 
   const themePresetId = usePlaygroundStore((s) => s.themePresetId)
   const setThemePresetId = usePlaygroundStore((s) => s.setThemePresetId)
+  const reefMotion = usePlaygroundStore((s) => s.reefMotion)
+  const setReefMotion = usePlaygroundStore((s) => s.setReefMotion)
   const arAlignmentGuide = usePlaygroundStore((s) => s.arAlignmentGuide)
   const setArAlignmentGuide = usePlaygroundStore((s) => s.setArAlignmentGuide)
   const fpsHudVisible = usePlaygroundStore((s) => s.fpsHudVisible)
@@ -208,6 +212,35 @@ export function AppearanceSettingsDock() {
               ))}
             </select>
           </label>
+
+          {themePresetId === 'tidal-archive' && (
+            <div style={settingGroup}>
+              <p style={hint}>
+                Beneath the mountain observatory, the archive tracks a school of luminous mantas.
+                Use the instruments to chart their passage through the reef.
+              </p>
+              <a
+                href="?theme=tidal-archive&director=return-tide"
+                target="_blank"
+                rel="noopener"
+                style={{ ...controlLabel, color: v('--pg-shell-accent-primary') }}
+              >
+                Watch The Return Tide · 33s ↗
+              </a>
+              <label style={checkRow}>
+                <input
+                  type="checkbox"
+                  style={checkbox}
+                  checked={reefMotion}
+                  onChange={(e) => setReefMotion(e.target.checked)}
+                />
+                <span style={checkCopy}>
+                  <span style={controlLabel}>Reef motion</span>
+                  <span style={hint}>Pause the wildlife for a still study scene.</span>
+                </span>
+              </label>
+            </div>
+          )}
 
           <div style={settingGroup}>
             <label style={checkRow}>

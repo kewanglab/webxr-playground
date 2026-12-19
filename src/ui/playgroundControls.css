@@ -26,3 +26,32 @@
 .pg-playground-controls .pg-session-btn:disabled:focus-visible {
   outline-color: var(--pg-shell-border-default);
 }
+
+.tidal-title {
+  margin-left: 12px;
+  color: #ffd390;
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tidal-preview {
+  float: right;
+  padding: 0 15px;
+  min-height: 42px;
+  border-radius: 24px;
+  background: var(--pg-shell-bg-canvas);
+  color: var(--pg-shell-accent-primary);
+  border: 1px solid var(--pg-shell-border-default);
+  font: 600 13px var(--pg-font-sans);
+  cursor: pointer;
+}
+.tidal-preview:hover { border-color: var(--pg-shell-accent-primary); }
+.tidal-restore {
+  position: fixed;
+  bottom: var(--pg-space-lg);
+  left: var(--pg-space-lg);
+  z-index: 10;
+}

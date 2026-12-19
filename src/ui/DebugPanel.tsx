@@ -5,6 +5,12 @@ import { getPlaygroundPreset, levaThemeFromShell } from '../config/playgroundThe
 export function DebugPanel() {
   const themePresetId = usePlaygroundStore((s) => s.themePresetId)
   const shell = getPlaygroundPreset(themePresetId).shell
+  const theme = levaThemeFromShell(shell)
+  if (themePresetId === 'tidal-archive') {
+    // Leva uses white type on its buttons and primary text on its folder rows.
+    theme.colors.highlight3 = shell.text.primary
+    theme.colors.accent2 = '#146868'
+  }
 
   return (
     <div
@@ -23,9 +29,7 @@ export function DebugPanel() {
       <Leva
         fill
         collapsed={false}
-        theme={{
-          ...levaThemeFromShell(shell),
-        }}
+        theme={theme}
       />
     </div>
   )

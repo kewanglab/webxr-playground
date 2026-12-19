@@ -5,7 +5,7 @@
    future overlays). When TS values change, update this file too.
 
    Theme switching: write `data-pg-theme="warm-night"` (or `"default"`) /
-   `"cloud-park"` on <html>. Aliases for legacy names included.
+   `"cloud-park"` / `"tidal-archive"` on <html>. Aliases for legacy names included.
    Tokens are namespaced --pg-shell-* (HTML chrome) and --pg-xr-* (3D scene).
    ============================================================================ */
 
@@ -305,4 +305,32 @@
    the previous `applyShellTheme` behavior of writing `font-family` to <html>. */
 :root {
   font-family: var(--pg-font-sans);
+}
+
+/* Tidal Archive · shell counterparts of src/config/tidalArchive.ts */
+:root[data-pg-theme="tidal-archive"] {
+  color-scheme: dark;
+  --pg-shell-bg-canvas: #092734;
+  --pg-shell-bg-elevated: #103645;
+  --pg-shell-bg-subtle: #0B222F;
+  --pg-shell-border-subtle: #28505D;
+  --pg-shell-border-default: #497781;
+  --pg-shell-bg-panel: linear-gradient(160deg, var(--pg-shell-bg-elevated), var(--pg-shell-bg-canvas) 90%);
+  --pg-shell-bg-control: linear-gradient(180deg, var(--pg-shell-bg-canvas), var(--pg-shell-bg-subtle));
+  --pg-shell-text-primary: #EDF9F5;
+  --pg-shell-text-muted: #ADD3D5;
+  --pg-shell-text-inverse: #071D31;
+  --pg-shell-accent-primary: #72E2D0;
+  --pg-shell-accent-primary-hover: #A0F9E8;
+  --pg-shell-accent-soft: #1F5961;
+  --pg-shell-focus-ring: #FFD390;
+  --pg-shell-state-success: #69F5E2;
+  --pg-shell-state-warning: #FFD390;
+  --pg-shell-state-danger: #FF997F;
+  --pg-shell-shadow-soft: rgba(1, 15, 28, .32);
+  --pg-shell-overlay-scrim: rgba(1, 15, 28, .6);
+  --pg-bg: var(--pg-shell-bg-canvas);
+  --pg-fg: var(--pg-shell-text-primary);
+  --pg-fg-muted: var(--pg-shell-text-muted);
+  --pg-accent: var(--pg-shell-accent-primary);
 }

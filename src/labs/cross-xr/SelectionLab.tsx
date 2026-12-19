@@ -149,7 +149,7 @@ function StateOrb({
   enableHaptics: boolean
   enableAudio: boolean
 }) {
-  const { xr } = usePlaygroundTheme()
+  const { xr, id } = usePlaygroundTheme()
   const [state, setState] = useState<OrbState>('idle')
   const groupRef = useRef<Group>(null)
   const sphereMatRef = useRef<MeshStandardMaterial>(null)
@@ -306,7 +306,7 @@ function StateOrb({
           color={sphereBase}
           emissive={sphereBase}
           emissiveIntensity={0.15}
-          roughness={passthrough ? .55 : .32}
+          roughness={passthrough ? .55 : id === 'tidal-archive' ? .23 : .32}
           metalness={0}
         />
       </mesh>

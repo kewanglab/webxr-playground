@@ -21,7 +21,7 @@ Think of Playwright as a repeatable camera operator:
 
 - `capture=ui` is the product-design review shot.
 - `capture=scene` is the in-world spatial composition shot.
-- `captureView=hero` is the default presentation angle.
+- `captureView=headset` is the default first-person angle. Use `captureView=hero` for a presentation view.
 - `captureView=side` checks depth and reach.
 - `captureView=overhead` checks layout, spacing, and path structure.
 - `captureView=wide` checks environmental read and horizon comfort.
@@ -52,10 +52,10 @@ These query parameters are useful for manual review and for Playwright:
 
 | Parameter | Values | Purpose |
 |-----------|--------|---------|
-| `theme` | `default`, `cloud-park` | Selects the theme preset. |
+| `theme` | `default`, `cloud-park`, `tidal-archive` | Selects the theme preset. |
 | `lab` | `selection`, `placement`, `locomotion`, `manipulation` | Opens a lab directly. |
 | `capture` | `ui`, `scene` | Hides noisy overlays for scene captures; keeps shell for UI captures. |
-| `captureView` | `hero`, `side`, `overhead`, `wide` | Selects the desktop camera angle for scene captures. |
+| `captureView` | `headset` (default), `hero`, `side`, `overhead`, `wide` | Selects the desktop camera angle for scene captures. |
 
 Example:
 
@@ -69,10 +69,18 @@ http://127.0.0.1:5175/?theme=cloud-park&lab=selection&capture=scene&captureView=
 
 - `docs/mockups/captures/ui/default-selection-shell.png`
 - `docs/mockups/captures/ui/cloud-park-selection-shell.png`
+- `docs/mockups/captures/ui/tidal-archive-selection-shell.png`
+- `docs/mockups/captures/scenes/tidal-archive/<lab>-headset.png` for each lab
 - `docs/mockups/captures/scenes/cloud-park/<lab>-hero.png` for each lab
 - `docs/mockups/captures/scenes/cloud-park/selection-side.png`
 - `docs/mockups/captures/scenes/cloud-park/selection-overhead.png`
 - `docs/mockups/captures/scenes/cloud-park/selection-wide.png`
+
+## Tidal Archive
+
+Review [the four lab views and instrument details](tidal-archive/). Use `?theme=tidal-archive&lab=selection&capture=scene` for the still composition. Remove `capture=scene` and choose **View scene** to review the moving animals without the desktop panels.
+
+To inspect a shot of the desktop short film, open `?theme=tidal-archive&director=return-tide&seek=5&pause=1`. Shots 0 to 5 cover the gate, tide gauge, pearl beacon, survey crystal, causeway, and manta pair. Shot 6 returns to the panorama.
 
 ## Cloud Park Beauty Review
 

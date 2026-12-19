@@ -1,3 +1,4 @@
+import { ListeningGate } from './tidal/Station'
 import { useLayoutEffect, useRef } from 'react'
 import { InstancedMesh, Object3D } from 'three'
 import type { ReactNode } from 'react'
@@ -24,12 +25,19 @@ export function SharedArch({
   position?: Vec3
   holo?: ReactNode
 }) {
+  const tidal = usePlaygroundTheme().id === 'tidal-archive'
   return (
     <group position={position} scale={GATEWAY_SCALE}>
-      <PlinthLegs />
-      <Inlay />
-      <DoubleRimCrown />
-      <WrapHalo />
+      {tidal ? (
+        <ListeningGate />
+      ) : (
+        <>
+          <PlinthLegs />
+          <Inlay />
+          <DoubleRimCrown />
+          <WrapHalo />
+        </>
+      )}
       {holo && <group position={[0, HOLO_CENTER_Y, 0]}>{holo}</group>}
     </group>
   )
@@ -134,6 +142,7 @@ export function StagePlatform({ position = [0, 0, 0] as Vec3 }: { position?: Vec
   const isCP = preset.id === 'cloud-park'
   const { stone, rim, rimSoft } = preset.xr.arch
 
+  if (preset.id === 'tidal-archive') return null // Integral feet on the listening gate.
   const legX = 1.2
   const padW = 0.52
   const padD = 0.52

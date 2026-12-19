@@ -87,6 +87,8 @@ export const defaultHudReport: HudReport = {
 type PlaygroundState = {
   currentLab: LabId
   setLab: (lab: LabId) => void
+  reefMotion: boolean
+  setReefMotion: (enabled: boolean) => void
   themePresetId: PlaygroundPresetId
   setThemePresetId: (id: string) => void
   /** AR-only: world-space alignment ring (see spatial polish plan). */
@@ -116,6 +118,8 @@ export const usePlaygroundStore = create<PlaygroundState>((set) => ({
       originPosition: DEFAULT_ORIGIN_POSITION.clone(),
       originRotationY: DEFAULT_ORIGIN_ROTATION_Y,
     }),
+  reefMotion: typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  setReefMotion: (reefMotion) => set({ reefMotion }),
   themePresetId: readInitialThemePresetId(),
   setThemePresetId: (id) => {
     if (!isValidPresetId(id)) return

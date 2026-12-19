@@ -118,10 +118,9 @@ function computeFadeOpacity(
     const out = (elapsedMs - (segmentTotalMs - fadeOutMs)) / fadeOutMs
     return Math.min(1, Math.max(0, out))
   }
-  // Outside both windows: hold prior value. After a completed fadeIn this is 0;
-  // after a completed fadeOut it's 1; for keyframes that declare no fade at all
-  // it carries through the previous segment's resolved opacity.
-  return persisted
+  // The last sampled frame inside a fade rarely lands at exactly zero.
+  // Clear it explicitly, even when a slow frame skips the entire window.
+  return fadeInMs > 0 ? 0 : persisted
 }
 
 /**

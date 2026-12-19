@@ -1,5 +1,7 @@
+import { usePlaygroundTheme } from '../theme/PlaygroundThemeContext'
+import { tidalInstruments } from './tidal/instruments'
 import {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute,
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute,
   Quaternion, SphereGeometry, TorusGeometry, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -155,8 +157,18 @@ function bench() {
 const builders = { bench, globe, prism, key, waypoint }
 type Kind = keyof typeof builders
 const cache: Partial<Record<Kind, BufferGeometry>> = {}
+const tidalCache: Partial<Record<Kind, BufferGeometry>> = {}
 
 export function Instrument({ kind, scale }: { kind: Kind; scale: number }) {
+  const tidal = usePlaygroundTheme().id === 'tidal-archive'
+  if (tidal) {
+    const geometry = tidalCache[kind] ??= tidalInstruments[kind]()
+    return (
+      <mesh geometry={geometry} scale={scale} raycast={() => null}>
+        <meshBasicMaterial vertexColors side={DoubleSide} toneMapped={false} />
+      </mesh>
+    )
+  }
   const geometry = cache[kind] ??= builders[kind]()
   return (
     <mesh geometry={geometry} scale={scale} raycast={() => null}>

@@ -7,9 +7,9 @@ const outputRoot = fileURLToPath(
   new URL('../../docs/mockups/captures/', import.meta.url),
 )
 
-const themes = ['default', 'cloud-park'] as const
+const themes = ['default', 'cloud-park', 'tidal-archive'] as const
 const labs = ['selection', 'placement', 'locomotion', 'manipulation'] as const
-const sceneViews = ['hero', 'side', 'overhead', 'wide'] as const
+const sceneViews = ['headset', 'hero', 'side', 'overhead', 'wide'] as const
 const selectionAngleViews = ['side', 'overhead', 'wide'] as const
 
 type OpenCaptureOptions = {
@@ -120,4 +120,63 @@ test.describe('design capture screenshots', () => {
       })
     })
   }
+
+  for (const lab of labs) {
+    test(`captures tidal-archive ${lab} headset scene`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      const loaded = ['mosaic.webp', 'lightwell.webp']
+      if (lab === 'locomotion') loaded.push('causeway.webp')
+      await Promise.all([
+        ...loaded.map(name => page.waitForResponse(res => res.url().endsWith(name) && res.ok())),
+        openCapture(page, { theme: 'tidal-archive', lab, capture: 'scene', captureView: 'headset' }),
+      ])
+      await expectCanvasHasSignal(page)
+      await page.screenshot({
+        path: screenshotPath('scenes', 'tidal-archive', `${lab}-headset.png`),
+      })
+      expect(errors).toEqual([])
+    })
+  }
+
+  test('reviews the archive story and returns to the interactive labs', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/?theme=tidal-archive&director=return-tide&seek=5&pause=1')
+    await expect(page.getByText(/just behind them, a calf/)).toBeVisible()
+    await expect(page.locator('.director-overlay__fade')).toHaveCSS('opacity', '0')
+    await expect(page.getByRole('button', { name: 'View scene' })).toHaveCount(0)
+    await page.getByRole('link', { name: 'Explore the labs' }).click()
+    await expect(page).toHaveURL(/theme=tidal-archive&lab=selection$/)
+    await expect(page.getByRole('button', { name: 'View scene' })).toBeVisible()
+  })
+
+  test('switches to the archive and returns from an uninterrupted preview', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openCapture(page, { theme: 'default', lab: 'selection', capture: 'ui' })
+    await page.getByRole('button', { name: 'Open appearance settings' }).click()
+    const themes = page.getByLabel('Playground theme preset')
+    await themes.selectOption('tidal-archive')
+    await expect(page.locator('html')).toHaveAttribute('data-pg-theme', 'tidal-archive')
+    await expect(page).toHaveURL(/theme=tidal-archive/)
+    await expect(page.getByRole('link', { name: /Watch The Return Tide/ })).toHaveAttribute(
+      'href', '?theme=tidal-archive&director=return-tide',
+    )
+    const motion = page.getByRole('checkbox', { name: /Reef motion/ })
+    await expect(motion).not.toBeChecked()
+    await motion.check()
+    await page.getByRole('button', { name: 'Done' }).click()
+    const preview = page.getByRole('button', { name: 'View scene' })
+    await preview.click()
+    await expect(page.getByRole('button', { name: 'Show controls' })).toBeVisible()
+    await expect(preview).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(preview).toBeVisible()
+    await page.getByRole('button', { name: 'Open appearance settings' }).click()
+    await expect(motion).toBeChecked()
+    await themes.selectOption('cloud-park')
+    await expect(motion).toBeHidden()
+    await expect(preview).toBeHidden()
+    await themes.selectOption('default')
+    await expect(page.locator('html')).toHaveAttribute('data-pg-theme', 'default')
+  })
 })

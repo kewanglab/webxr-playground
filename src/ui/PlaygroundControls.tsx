@@ -1,3 +1,4 @@
+import { tidalBriefs } from '../config/tidalArchive'
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { xrStore } from '../xr/core/xrStore'
@@ -66,7 +67,9 @@ const panelSubtitle: CSSProperties = {
 const inputLike: CSSProperties = {
   minHeight: 44,
   padding: `${shellVar('--pg-shell-space-sm')} ${shellVar('--pg-shell-space-lg')}`,
-  border: `1px solid ${shellVar('--pg-shell-border-default')}`,
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: shellVar('--pg-shell-border-default'),
   borderRadius: shellVar('--pg-shell-radius-md'),
   background: shellVar('--pg-shell-bg-control'),
   color: shellVar('--pg-shell-text-primary'),
@@ -202,7 +205,8 @@ const activeLabSurface: CSSProperties = {
   padding: shellVar('--pg-shell-space-md'),
 }
 
-export function PlaygroundControls() {
+export function PlaygroundControls({ onPreview }: { onPreview: () => void }) {
+  const tidal = usePlaygroundStore((s) => s.themePresetId === 'tidal-archive')
   const currentLab = usePlaygroundStore((s) => s.currentLab)
   const setLab = usePlaygroundStore((s) => s.setLab)
   const [xrMode, setXrMode] = useState(() => xrStore.getState().mode)
@@ -227,10 +231,18 @@ export function PlaygroundControls() {
       aria-labelledby="pg-panel-title"
     >
       <header>
+        {tidal && (
+          <button type="button" className="tidal-preview" onClick={onPreview}>
+            View scene
+          </button>
+        )}
         <h1 id="pg-panel-title" style={panelTitle}>
           WebXR Playground
+          {tidal && <span className="tidal-title">Tidal Archive</span>}
         </h1>
-        <p style={panelSubtitle}>Pick a lab, then enter VR or AR.</p>
+        <p style={panelSubtitle}>
+          {tidal ? tidalBriefs[currentLab] : 'Pick a lab, then enter VR or AR.'}
+        </p>
       </header>
 
       <div style={labChipGrid}>

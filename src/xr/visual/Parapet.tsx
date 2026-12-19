@@ -8,6 +8,7 @@ import { usePlaygroundTheme } from '../theme/PlaygroundThemeContext'
 export function Parapet({ depth }: { depth: number }) {
   const { id, xr } = usePlaygroundTheme()
   const geometry = useMemo(() => {
+    const tidal = id === 'tidal-archive'
     const day = id === 'cloud-park'
     const pieces: BoxGeometry[] = []
     function block(w: number, h: number, d: number, y: number, z: number, hex: string) {
@@ -22,13 +23,18 @@ export function Parapet({ depth }: { depth: number }) {
       part.setAttribute('color', new Float32BufferAttribute(rgb, 3))
       pieces.push(part)
     }
-    block(.14, .92, depth, 0, 0, day ? '#58988c' : '#514557')
+    block(.14, .92, depth, 0, 0, tidal ? xr.accent.seal : day ? '#58988c' : '#514557')
     block(.23, .10, depth, -.47, 0, xr.arch.stone)
-    block(.24, .075, depth, .4825, 0, xr.arch.stone)
-    block(.20, .025, depth, .421, 0, day ? '#fff7b9' : '#ffca82')
+    block(.24, .075, depth, .4825, 0, tidal ? xr.accent.mustard : xr.arch.stone)
+    block(.20, .025, depth, .421, 0, tidal ? xr.accent.cyan : day ? '#fff7b9' : '#ffca82')
     for (let i = 0; i <= 16; i++) {
       const end = i === 0 || i === 16
-      block(.21, .84, end ? .12 : .034, 0, (depth-.12)*(i/16-.5), xr.arch.stone)
+      const z = (depth-.12)*(i/16-.5)
+      block(.21, .84, end ? .12 : .034, 0, z, tidal && i%4 === 0 ? xr.accent.mustard : xr.arch.stone)
+      if (tidal && i%4 === 0) {
+        block(.225, .036, .122, .272, z, xr.accent.cyan)
+        block(.225, .036, .122, -.272, z, xr.accent.cyan)
+      }
     }
     return mergeGeometries(pieces)
   }, [id, xr, depth])

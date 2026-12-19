@@ -1,3 +1,4 @@
+import { tidalArchive } from './tidalArchive'
 import type { LabId } from './labs'
 
 /** Persisted preset id (`localStorage` + optional `?theme=`). */
@@ -185,7 +186,7 @@ export type XrTheme = {
 export type LabAccentPair = { primary: string; secondary: string }
 
 /** Union of all valid preset identifiers. Extend here when adding a new theme. */
-export type PlaygroundPresetId = 'default' | 'cloud-park'
+export type PlaygroundPresetId = 'default' | 'cloud-park' | 'tidal-archive'
 
 export type PlaygroundThemePreset = {
   id: PlaygroundPresetId
@@ -545,6 +546,7 @@ export const playgroundPresets: PlaygroundThemePreset[] = [
     xr: cloudParkXr,
     labAccents: cloudParkLabAccents,
   },
+  tidalArchive(defaultShell),
 ]
 
 /**

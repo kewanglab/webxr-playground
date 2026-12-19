@@ -35,7 +35,8 @@ export function LabHeading({
   subtitle,
   archPosition = [0, 0, -2.5],
 }: LabHeadingProps) {
-  const { xr } = usePlaygroundTheme()
+  const { xr, id } = usePlaygroundTheme()
+  const tidal = id === 'tidal-archive'
 
   // Doorway opening: floor (y=0) to pillar top (y = LEG_H * GATEWAY_SCALE).
   // Center the title/subtitle pair vertically within that rectangle.
@@ -74,7 +75,7 @@ export function LabHeading({
         color={xr.hud.textPrimary}
         anchorX="center"
         anchorY="middle"
-        outlineWidth={0.006}
+        outlineWidth={tidal ? .014 : .006}
         outlineColor={xr.void.clear}
       >
         {title}
@@ -86,7 +87,7 @@ export function LabHeading({
         color={xr.hud.textMuted}
         anchorX="center"
         anchorY="middle"
-        outlineWidth={0.003}
+        outlineWidth={tidal ? .008 : .003}
         outlineColor={xr.void.clear}
       >
         {subtitle}

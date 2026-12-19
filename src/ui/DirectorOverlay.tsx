@@ -1,3 +1,4 @@
+import { readDirectorPresetId } from '../app/captureOptions'
 import { useDirectorStore } from '../cinematics/directorStore'
 import './directorOverlay.css'
 
@@ -10,6 +11,7 @@ import './directorOverlay.css'
  * Both panels are `pointer-events: none` so they never interfere with the scene.
  */
 export function DirectorOverlay() {
+  const tidal = readDirectorPresetId() === 'return-tide'
   const caption = useDirectorStore((s) => s.caption)
   const captionPersistent = useDirectorStore((s) => s.captionPersistent)
   const fadeOpacity = useDirectorStore((s) => s.fadeOpacity)
@@ -23,13 +25,17 @@ export function DirectorOverlay() {
   return (
     <>
       <div
-        className="director-overlay"
+        className={tidal ? 'director-overlay director-tidal' : 'director-overlay'}
         data-visible={captionVisible ? 'true' : 'false'}
       >
         <div className="director-overlay__caption" key={caption ?? 'empty'}>
+          {tidal && caption && <span className="tidal-film-title">Tidal Archive · The Return Tide</span>}
           {caption}
         </div>
       </div>
+      {tidal && (
+        <a className="tidal-film-exit" href="?theme=tidal-archive&lab=selection">Explore the labs</a>
+      )}
       <div
         className="director-overlay__fade"
         style={{ opacity: fadeOpacity }}

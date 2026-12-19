@@ -63,7 +63,7 @@ Each lab is a focused interaction microscope, themed so the same primitive can b
 
 What ties the labs together:
 
-- **Same lab, different worlds.** Cloud Park (painterly, daylit) and Warm Night (low-light, contemplative) — themes are swappable so visuals never tangle the interaction study.
+- **Same lab, different worlds.** Choose Patina Instrument Lab, Cloud Park, or [Tidal Archive](docs/tidal-archive/) in Appearance. Open `?theme=tidal-archive` to follow the manta migration beneath the mountain observatory.
 - **One question, many inputs.** Ray, pinch, and direct touch each get idle → targeted → confirmed feedback so behaviors are honest to compare.
 - **Tune it live, in-headset.** Thresholds, timing, sensitivity, and feedback intensity surface in a panel you can reach inside the headset. Adjust and feel the change instantly — no reload, no rebuild, no headset-off.
 - **A vocabulary of labs.** Selection · Locomotion · Placement · Manipulation — shared visual language so participants can move between studies without re-learning.
