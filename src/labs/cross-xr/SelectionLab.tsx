@@ -1,3 +1,4 @@
+import { Instrument } from '../../xr/visual/Instrument'
 import { useXRMode } from '../../xr/core/hooks'
 import { Text } from '../../xr/visual/XRText'
 import { useFrame } from '@react-three/fiber'
@@ -310,6 +311,9 @@ function StateOrb({
         />
       </mesh>
 
+      <group rotation={[variant === 'ray' ? 0 : -.14, variant === 'pinch' ? .46 : variant === 'touch' ? -.46 : 0, 0]}>
+        <Instrument kind="globe" scale={radius} />
+      </group>
       {/* Targeted rings — flat, face-up on Y plane through orb centre. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[innerRingRadius - 0.004, innerRingRadius + 0.004, 48]} />

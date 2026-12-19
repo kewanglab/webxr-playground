@@ -1,3 +1,4 @@
+import { Instrument } from '../../../xr/visual/Instrument'
 import { Text } from '../../../xr/visual/XRText'
 import { useCallback, useEffect, useMemo } from 'react'
 import {
@@ -195,8 +196,8 @@ function GardenObjectMesh({
         )
       }
       return (
-        <mesh castShadow>
-          <boxGeometry args={[size * 1.4, size * 0.35, size * 1.1]} />
+        <mesh castShadow scale={[1.4, .35, 1.1]}>
+          <dodecahedronGeometry args={[size * .5, 1]} />
           <meshStandardMaterial color={def.color} roughness={0.92} />
         </mesh>
       )
@@ -210,8 +211,8 @@ function GardenObjectMesh({
         )
       }
       return (
-        <mesh castShadow>
-          <boxGeometry args={[size * 0.55, size * 1.4, size * 0.65]} />
+        <mesh castShadow scale={[.55, 1.4, .65]}>
+          <dodecahedronGeometry args={[size * .5, 0]} />
           <meshStandardMaterial color={def.color} roughness={0.95} />
         </mesh>
       )
@@ -243,6 +244,9 @@ function GardenObjectMesh({
     case 'crystal':
       return (
         <mesh castShadow>
+          <group scale={[1.8, .9, 1.8]}>
+            <Instrument kind="prism" scale={size} />
+          </group>
           <octahedronGeometry args={[size * 0.45, 0]} />
           <meshStandardMaterial color={def.color} roughness={0.15} metalness={0.3} />
         </mesh>

@@ -1,3 +1,4 @@
+import { Instrument } from '../../xr/visual/Instrument'
 import { Parapet } from '../../xr/visual/Parapet'
 import { Line } from '@react-three/drei'
 import { Text } from '../../xr/visual/XRText'
@@ -82,6 +83,9 @@ function NumberedWaypoint({
 
   return (
     <group position={position}>
+      <group position={[0, final ? .039 : .034, 0]}>
+        <Instrument kind="waypoint" scale={final ? .32 : .28} />
+      </group>
       {/* Three stacked flat rings, slight y-stagger so they read as layered. */}
       {radii.map((r, i) => (
         <mesh

@@ -1,5 +1,7 @@
 # The mountain observatory
 
+[View the interactive instruments and close-ups](instruments.md)
+
 Four experiments share one optical instrument. The arch is its measuring arc, the floor is a graduated brass plate, and the locomotion path is the approach to the instrument. The mountain ridges give the eye stable distance cues when the user moves. All captures below are from the app in Chromium at 1280 × 800.
 
 ## 01 · Night watch

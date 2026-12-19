@@ -1,3 +1,4 @@
+import { Instrument } from '../../../xr/visual/Instrument'
 import { Text } from '../../../xr/visual/XRText'
 import { useFrame } from '@react-three/fiber'
 import { button, useControls } from 'leva'
@@ -13,7 +14,6 @@ import { usePlaygroundTheme } from '../../../xr/theme/PlaygroundThemeContext'
 import {
   scalePropComputerToHeight,
 } from '../../../xr/visual/kitNative'
-import { KitInstance } from '../../../xr/visual/useKitModel'
 import {
   CloudParkShadowBlob,
   CloudParkWorkbenchHandle,
@@ -170,6 +170,7 @@ function KeyCrystal({
   const emissiveI = active ? 0.4 : 0.18
   return (
     <group>
+      <Instrument kind="key" scale={objectSize} />
       {/* Shaft. */}
       <mesh position={[0, shaftCenterY, 0]}>
         <boxGeometry args={[shaftW, shaftH, shaftD]} />
@@ -196,7 +197,7 @@ function KeyCrystal({
         />
       </mesh>
       {/* UP indicator dot — bright cream sphere embedded in head. */}
-      <mesh position={[0, headBaseY + headH * 0.55, headDepth * 0.55]}>
+      <mesh position={[0, headBaseY + headH * 0.74, headDepth * 1.14]}>
         <sphereGeometry args={[objectSize * 0.04, 14, 10]} />
         <meshBasicMaterial color="#FFFAEE" />
       </mesh>
@@ -317,24 +318,15 @@ function DockingStation({
         )}
       >
         <boxGeometry args={[DESK_PLATFORM_WIDTH, DESK_PLATFORM_THICKNESS, DESK_PLATFORM_DEPTH]} />
-        <meshStandardMaterial color={stone} roughness={0.82} metalness={0.08} />
+        <meshStandardMaterial color={seal} roughness={0.52} metalness={0.08} />
       </mesh>
-      {[-0.42, 0, 0.42].map((x) => (
-        <mesh
-          key={`table-support-${x}`}
-          position={addYOffset([OBJECT_ORIGIN.x + x, MIN_TARGET_Y - 0.175, OBJECT_ORIGIN.z - 0.02], offsetY)}
-        >
-          <boxGeometry args={[0.08, 0.18, 0.12]} />
-          <meshStandardMaterial color={stone} roughness={0.86} />
-        </mesh>
-      ))}
       {[-0.52, 0.52].map((x) => (
         <mesh
           key={`cradle-${x}`}
           position={addYOffset([OBJECT_ORIGIN.x + x, MIN_TARGET_Y - 0.08, OBJECT_ORIGIN.z - 0.04], offsetY)}
         >
           <boxGeometry args={[0.1, 0.22, 0.32]} />
-          <meshStandardMaterial color={stone} roughness={0.84} />
+          <meshStandardMaterial color={seal} roughness={0.46} />
         </mesh>
       ))}
       {/* Single holo rail spanning the inner top-far corners of the two
@@ -926,6 +918,9 @@ export function DockingMode({
                 the post's top edge. Radius 0.032, center at y=0.022 → bottom
                 at y=-0.01, post top at 0.01, so the knob clearly sits ON the
                 post rather than hovering. */}
+            <group position={[0, 0.022, 0]} rotation={[-.68,0,0]}>
+              <Instrument kind="globe" scale={.032} />
+            </group>
             <mesh position={[0, 0.022, 0]}>
               <sphereGeometry args={[0.032, 24, 18]} />
               <meshStandardMaterial
@@ -987,20 +982,9 @@ export function DockingMode({
         isCloudPark={isCloudPark}
       />
       {!isCloudPark && (
-        <KitInstance
-          name="platform_simple"
-          position={addYOffset(
-            [OBJECT_ORIGIN.x, DESK_SURFACE_Y + 0.002, OBJECT_ORIGIN.z + 0.04],
-            tableOffsetY,
-          )}
-          scale={[DESK_PLATFORM_WIDTH / 4, 1, DESK_PLATFORM_DEPTH / 4]}
-          options={{
-            color: xr.accent.stone,
-            emissive: xr.accent.mustard,
-            emissiveIntensity: 0.04,
-            roughness: 0.88,
-          }}
-        />
+        <group position={[OBJECT_ORIGIN.x, DESK_SURFACE_Y + tableOffsetY, OBJECT_ORIGIN.z + .04]}>
+          <Instrument kind="bench" scale={1} />
+        </group>
       )}
     </group>
   )

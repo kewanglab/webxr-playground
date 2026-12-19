@@ -1,3 +1,4 @@
+import { Instrument } from '../../xr/visual/Instrument'
 import { Text } from '../../xr/visual/XRText'
 import {
   IfInSessionMode,
@@ -136,6 +137,9 @@ function CrystalPrism({
           metalness={0.05}
         />
       </mesh>
+      <group position={[0, centerY, 0]}>
+        <Instrument kind="prism" scale={objectSize} />
+      </group>
       {/* Highlight seam down the vertical axis — approximates the seam line in the spec mock. */}
       <mesh position={[0, centerY, 0]} scale={[0.004, fullHeight * 1.02, 0.004]}>
         <cylinderGeometry args={[1, 1, 1, 6]} />
