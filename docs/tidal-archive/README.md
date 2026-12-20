@@ -1,5 +1,7 @@
 # Tidal Archive
 
+[Download The Return Tide (33 seconds, 13 MB, H.264 MP4)](https://raw.githubusercontent.com/kewanglab/webxr-playground/codex/gallery-light/docs/tidal-archive/return-tide.mp4)
+
 Every spring, the keepers of the [mountain observatory](../observatory/) turn their instruments toward the sea. For years the listening gate has recorded the same two mantas crossing the reef. Tonight the tide gauge has picked up a third pulse.
 
 ![Two coral pearl beacons frame the listening gate below a sunlit school of mantas](selection.webp)
